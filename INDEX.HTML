@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WiFi Security & Password Strength</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --danger: #dc2626;
+            --warning: #d97706;
+            --success: #16a34a;
+            --bg: #f3f4f6;
+            --card: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background-color: var(--card);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #1f2937;
+            margin-bottom: 0.5rem;
+        }
+
+        p.subtitle {
+            color: #6b7280;
+            margin-bottom: 2rem;
+            font-size: 0.9rem;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1rem;
+            box-sizing: border-box;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .strength-meter {
+            height: 8px;
+            background-color: #e5e7eb;
+            border-radius: 4px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .strength-bar {
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease, background-color 0.3s ease;
+        }
+
+        .result-text {
+            margin-top: 1rem;
+            font-weight: bold;
+            min-height: 1.5rem;
+        }
+
+        .info-box {
+            background-color: #eff6ff;
+            border-left: 4px solid var(--primary);
+            padding: 1rem;
+            margin-top: 2rem;
+            text-align: left;
+            font-size: 0.85rem;
+            color: #1e40af;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>WiFi Security Check</h1>
+        <p class="subtitle">Test the strength of your network password.</p>
+
+        <div class="input-group">
+            <label for="passwordInput">Enter Password to Test</label>
+            <input type="text" id="passwordInput" placeholder="e.g., MySecureWiFi123" autocomplete="off">
+            <div class="strength-meter">
+                <div class="strength-bar" id="strengthBar"></div>
+            </div>
+        </div>
+
+        <div class="result-text" id="resultText">Start typing...</div>
+
+        <div class="info-box">
+            <strong>Why is this important?</strong><br>
+            WiFi networks use WPA2/WPA3 encryption. If your password is short or uses common words, it can be cracked by brute-force attacks in seconds. A strong password takes years to guess.
+        </div>
+    </div>
+
+    <script>
+        const input = document.getElementById('passwordInput');
+        const bar = document.getElementById('strengthBar');
+        const result = document.getElementById('resultText');
+
+        input.addEventListener('input', function() {
+            const password = this.value;
+            let strength = 0;
+            let color = '#e5e7eb';
+            let message = '';
+
+            if (password.length === 0) {
+                bar.style.width = '0%';
+                result.textContent = 'Start typing...';
+                return;
+            }
+
+            // 1. Length Check
+            if (password.length >= 8) strength += 20;
+            if (password.length >= 12) strength += 20;
+            if (password.length >= 16) strength += 20;
+
+            // 2. Complexity Check
+            if (/[A-Z]/.test(password)) strength += 10; // Uppercase
+            if (/[0-9]/.test(password)) strength += 10; // Numbers
+            if (/[^A-Za-z0-9]/.test(password)) strength += 20; // Special chars
+
+            // 3. Common Password Check (Basic)
+            const commonPasswords = ['password', '123456', 'admin', 'wifi', 'letmein'];
+            if (commonPasswords.some(p => password.toLowerCase().includes(p))) {
+                strength = 0;
+                message = 'Too Weak';
+                color = '#dc2626';
+            } else {
+                // Determine color based on score
+                if (strength < 40) {
+                    color = '#dc2626'; // Red
+                    message = 'Weak';
+                } else if (strength < 70) {
+                    color = '#d97706'; // Orange
+                    message = 'Moderate';
+                } else {
+                    color = '#16a34a'; // Green
+                    message = 'Strong';
+                }
+            }
+
+            // Update UI
+            bar.style.width = `${strength}%`;
+            bar.style.backgroundColor = color;
+            result.textContent = message;
+            result.style.color = color;
+        });
+    </script>
+</body>
+</html>
